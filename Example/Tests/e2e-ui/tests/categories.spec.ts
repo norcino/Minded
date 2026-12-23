@@ -1,6 +1,7 @@
 import { test, expect } from '../helpers/fixtures';
-import { createCategory, uniqueName } from '../helpers/api';
-import { clickDialogButton, clickRowAction, dialog, expectToast, fillDialogField, gridRow } from '../helpers/ui';
+import { createCategory, registerTenantOwner, uniqueName } from '../helpers/api';
+import { E2E_PASSWORD } from '../helpers/personas';
+import { clickDialogButton, clickRowAction, dialog, expectToast, fillDialogField, gridRow, loginViaForm } from '../helpers/ui';
 import type { Page } from '@playwright/test';
 
 async function openCategoriesGrid(page: Page): Promise<void> {
@@ -100,6 +101,52 @@ test.describe('categories', () => {
     await pageAsOwnerA.getByRole('button', { name: 'Expand all categories' }).click();
     await expect(pageAsOwnerA.getByRole('treeitem').filter({ hasText: parentName }).first()).toBeVisible();
     await expect(pageAsOwnerA.getByRole('treeitem').filter({ hasText: childName }).first()).toBeVisible();
+  });
+
+  test('dragging a category onto another moves it under the new parent in the tree view', async ({ page }) => {
+    // A brand-new tenant owner keeps the tree short and deterministic: the shared persona's tree grows
+    // with every category other tests create, and items far down it end up behind the fixed LogConsole,
+    // where a pointer drag cannot reach them.
+    const email = `e2e-drag-${Date.now()}@example.com`;
+    const owner = await registerTenantOwner(email, E2E_PASSWORD, uniqueName('Drag Tenant'));
+    const parentName = uniqueName('CatDragParent');
+    const childName = uniqueName('CatDragChild');
+    await createCategory(owner, parentName);
+    await createCategory(owner, childName);
+
+    await loginViaForm(page, email, E2E_PASSWORD);
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/categories');
+    const treeItem = (name: string) => page.getByRole('treeitem').filter({ hasText: name });
+    // Both categories start as root items; the dnd-kit drag handle is an icon-only role=button with no
+    // accessible name, so it is addressed by the aria-roledescription dnd-kit sets on it.
+    const dragHandle = (name: string) => treeItem(name).locator('[aria-roledescription="draggable"]').first();
+    await expect(treeItem(parentName).first()).toBeVisible();
+    await expect(treeItem(childName).first()).toBeVisible();
+
+    // Pointer sequence: press on the child's handle, move in steps over the parent, release.
+    // hover() waits until the handle is visible, stable and not covered before the press.
+    await dragHandle(childName).hover();
+    const from = await dragHandle(childName).boundingBox();
+    const to = await dragHandle(parentName).boundingBox();
+    if (!from || !to) {
+      throw new Error('Drag handles of the new categories are not visible');
+    }
+    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 20 });
+    // The parent flags itself as the drop target once dnd-kit has detected the collision
+    await expect(treeItem(parentName).getByText('Drop here', { exact: true })).toBeVisible();
+    await page.mouse.up();
+
+    await expectToast(page, `"${childName}" moved under "${parentName}"`);
+
+    // After expanding everything, the child is nested inside the parent's tree item.
+    // Locators are scoped to tree items: the live LogConsole also prints the category names.
+    await page.getByRole('button', { name: 'Expand all categories' }).click();
+    await expect(treeItem(parentName).getByRole('treeitem').filter({ hasText: childName })).toBeVisible();
   });
 
   test('grid supports paging and sorting over a full data set', async ({ pageAsOwnerA, personas }) => {

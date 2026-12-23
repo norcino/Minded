@@ -261,7 +261,7 @@ const TransactionDialog: React.FC<TransactionDialogProps> = ({
             error={!!errors.credit}
             helperText={errors.credit || 'Enter amount for income/credit'}
             fullWidth
-            inputProps={{ min: 0, step: 0.01 }}
+            slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
           />
 
           <TextField
@@ -272,7 +272,7 @@ const TransactionDialog: React.FC<TransactionDialogProps> = ({
             error={!!errors.debit}
             helperText={errors.debit || 'Enter amount for expense/debit'}
             fullWidth
-            inputProps={{ min: 0, step: 0.01 }}
+            slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
           />
         </Box>
       </DialogContent>

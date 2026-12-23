@@ -531,7 +531,7 @@ const CategoryTreeView: React.FC<CategoryTreeViewProps> = ({
                 }}
               >
                 <FolderIcon color="primary" />
-                <Typography fontWeight="medium">
+                <Typography sx={{ fontWeight: 'medium' }}>
                   {activeCategory.name}
                 </Typography>
               </Box>

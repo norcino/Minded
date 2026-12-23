@@ -50,6 +50,41 @@ test.describe('transactions', () => {
     await expect(gridRow(pageAsOwnerA, description)).toContainText(categoryName);
   });
 
+  test('create dialog saves the date chosen in the date picker', async ({ pageAsOwnerA, personas }) => {
+    const categoryName = uniqueName('TxDateCat');
+    const description = uniqueName('TxDate');
+    await createCategory(personas.ownerA, categoryName);
+
+    await openTransactionsGrid(pageAsOwnerA);
+    await pageAsOwnerA.getByRole('button', { name: 'Add Transaction' }).click();
+
+    // A fixed past date whose day (15) cannot be mistaken for a month, so a day/month swap is detected.
+    // The picker field is a group of Month/Day/Year spinbutton sections; typing digits fills them in order.
+    const dateField = dialog(pageAsOwnerA).getByRole('group', { name: 'Date' });
+    await dateField.getByRole('spinbutton', { name: 'Month' }).click();
+    await pageAsOwnerA.keyboard.type('03152024');
+    await expect(dateField.getByRole('spinbutton', { name: 'Month' })).toHaveText('03');
+    await expect(dateField.getByRole('spinbutton', { name: 'Day' })).toHaveText('15');
+    await expect(dateField.getByRole('spinbutton', { name: 'Year' })).toHaveText('2024');
+
+    await fillDialogField(pageAsOwnerA, 'Description', description);
+    await dialog(pageAsOwnerA).getByRole('combobox', { name: 'Category' }).click();
+    await pageAsOwnerA.getByRole('option', { name: categoryName }).click();
+    await dialog(pageAsOwnerA).getByRole('spinbutton', { name: 'Credit' }).fill('50');
+    await clickDialogButton(pageAsOwnerA, 'Save');
+
+    await expectToast(pageAsOwnerA, 'Transaction created successfully');
+
+    // The new row shows the chosen date (not today's) in the grid's display format
+    const expectedDate = new Date(2024, 2, 15).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+    await expect(gridRow(pageAsOwnerA, description)).toBeVisible();
+    await expect(gridRow(pageAsOwnerA, description)).toContainText(expectedDate);
+  });
+
   test('create dialog rejects a missing description', async ({ pageAsOwnerA }) => {
     await openTransactionsGrid(pageAsOwnerA);
     await pageAsOwnerA.getByRole('button', { name: 'Add Transaction' }).click();

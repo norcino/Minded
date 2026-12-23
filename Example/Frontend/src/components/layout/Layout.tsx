@@ -142,7 +142,7 @@ const Layout: React.FC = () => {
             <ListItem disablePadding>
               <ListItemButton disabled>
                 <ListItemIcon><AdminPanelSettingsIcon /></ListItemIcon>
-                <ListItemText primary="Admin" primaryTypographyProps={{ fontWeight: 'bold', fontSize: '0.85rem' }} />
+                <ListItemText primary="Admin" slotProps={{ primary: { sx: { fontWeight: 'bold', fontSize: '0.85rem' } } }} />
               </ListItemButton>
             </ListItem>
             {adminItems.map((item) => (

@@ -146,7 +146,7 @@ const ConfigurationPage: React.FC = () => {
 
     if (entry.type === 'bool') {
       return (
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <FormControlLabel
             control={
               <Switch
@@ -175,14 +175,14 @@ const ConfigurationPage: React.FC = () => {
 
     if (entry.type === 'int') {
       return (
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <TextField
             type="number"
             value={entry.value}
             onChange={(e) => handleValueChange(entry, e.target.value)}
             size="small"
             sx={{ width: 150 }}
-            inputProps={{ 'aria-label': entry.key }}
+            slotProps={{ htmlInput: { 'aria-label': entry.key } }}
           />
           {isModified && (
             <Chip label="Modified" color="warning" size="small" />
@@ -206,7 +206,7 @@ const ConfigurationPage: React.FC = () => {
       // Use dropdown for enum-based fields
       if (dropdownOptions) {
         return (
-          <Box display="flex" alignItems="center" gap={2}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <FormControl size="small" sx={{ minWidth: 200 }}>
               <InputLabel>{entry.name}</InputLabel>
               <Select
@@ -239,13 +239,13 @@ const ConfigurationPage: React.FC = () => {
 
       // Use text field for other string fields
       return (
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <TextField
             value={entry.value}
             onChange={(e) => handleValueChange(entry, e.target.value)}
             size="small"
             sx={{ width: 250 }}
-            inputProps={{ 'aria-label': entry.key }}
+            slotProps={{ htmlInput: { 'aria-label': entry.key } }}
           />
           {isModified && (
             <Chip label="Modified" color="warning" size="small" />
@@ -277,7 +277,7 @@ const ConfigurationPage: React.FC = () => {
 
   if (loading && configurations.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
         <CircularProgress />
       </Box>
     );
@@ -285,7 +285,7 @@ const ConfigurationPage: React.FC = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" component="h1">
           Runtime Configuration
         </Typography>
@@ -336,13 +336,13 @@ const ConfigurationPage: React.FC = () => {
               {entries.map((entry) => (
                 <Box key={entry.key}>
                   <Paper sx={{ p: 2 }} role="group" aria-label={entry.key}>
-                    <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }} gutterBottom>
                       {entry.name}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                       {entry.description}
                     </Typography>
-                    <Box display="flex" alignItems="center" gap={1} mb={1}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                       <Typography variant="caption" color="text.secondary">
                         Type: {entry.type}
                       </Typography>
